@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Password Security Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="app">
+<aside class="side">
+  <div class="brand"><span class="logo">🛡</span><div><b>PassGuard</b><small>Security Analyzer</small></div></div>
+  <nav>
+    <button class="tab on" data-t="analyze"><span>🔍</span>Analyze</button>
+    <button class="tab" data-t="batch"><span>📋</span>Batch test</button>
+    <button class="tab" data-t="reuse"><span>🔁</span>Reuse audit</button>
+    <button class="tab" data-t="generate"><span>🎲</span>Generator</button>
+    <button class="tab" data-t="improve"><span>✨</span>Strengthen</button>
+    <button class="tab" data-t="policy"><span>📐</span>Policy check</button>
+    <button class="tab" data-t="hash"><span>#️⃣</span>Hash lab</button>
+    <button class="tab" data-t="learn"><span>📚</span>Learn</button>
+  </nav>
+  <button id="theme" class="ghost wide">☀ Light mode</button>
+  <p class="foot">Nothing you type is stored.</p>
+</aside>
+
+<main>
+<section id="analyze" class="panel on">
+  <h2>Analyze a password</h2>
+  <div class="grid2">
+    <div class="card">
+      <label for="pw">Password to test</label>
+      <div class="field"><input id="pw" type="password" autocomplete="off" placeholder="Type or paste a password"><button id="eye" class="ghost">Show</button></div>
+      <ul id="checks" class="checks"></ul>
+      <h3>Composition</h3><div id="comp" class="comp"></div>
+      <div class="row"><button id="breach" class="btn">Check known breaches</button></div>
+      <p id="breachOut" class="note"></p>
+    </div>
+    <div class="card center">
+      <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="track"/><circle id="arc" cx="60" cy="60" r="52" class="arc"/></svg>
+        <div class="ringtxt"><b id="score">0</b><span id="label">Empty</span></div></div>
+      <dl class="stats"><div><dt>Entropy</dt><dd id="ent">0 bits</dd></div><div><dt>Length</dt><dd id="len">0</dd></div></dl>
+      <ul id="issues" class="issues"></ul>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Time to crack, by attacker</h3><ul id="attacks" class="attacks"></ul></div>
+    <div class="card"><h3>This session's tests</h3><svg id="spark" viewBox="0 0 300 80" preserveAspectRatio="none"></svg><p class="note">Scores only. Passwords are never kept.</p></div>
+  </div>
+</section>
+
+<section id="batch" class="panel">
+  <h2>Batch tester</h2>
+  <div class="card"><p class="note">One password per line (up to 200). Results are masked.</p>
+    <textarea id="btext" rows="6" spellcheck="false" placeholder="hunter2&#10;Summer2024!&#10;correct-horse-battery-staple"></textarea>
+    <div class="row"><button id="bsample" class="ghost">Load examples</button><button id="brun" class="btn">Test all</button></div></div>
+  <div id="bout" class="card" hidden><div id="bkpi" class="kpis three"></div><table id="btable"></table></div>
+</section>
+
+<section id="reuse" class="panel">
+  <h2>Reuse audit</h2>
+  <div class="card">
+    <p class="note">Paste CSV with columns <code>user,site,password</code> or upload a file. Passwords are grouped by SHA-256 and shown masked.</p>
+    <textarea id="csv" rows="7" spellcheck="false" placeholder="user,site,password"></textarea>
+    <div class="row"><button id="sample" class="ghost">Load sample data</button><label class="ghost file">Upload CSV<input id="file" type="file" accept=".csv" hidden></label><button id="run" class="btn">Run audit</button></div>
+  </div>
+  <div id="report" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h3>Strength distribution</h3><div id="dist" class="dist"></div></div>
+      <div class="card"><h3>Users reusing passwords</h3><ul id="risky" class="list"></ul></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Reused passwords</h3><ul id="reused" class="list"></ul></div>
+      <div class="card"><h3>Weak passwords</h3><ul id="weak" class="list"></ul></div>
+    </div>
+    <div class="card"><h3>Near-duplicates (same base, small changes)</h3><ul id="similar" class="list"></ul>
+      <div class="row"><button id="export" class="ghost">Export JSON</button><button id="exportCsv" class="ghost">Export weak list (CSV)</button></div></div>
+  </div>
+</section>
+
+<section id="generate" class="panel">
+  <h2>Generator</h2>
+  <div class="card">
+    <div class="seg"><button class="on" data-m="random">Random</button><button data-m="passphrase">Passphrase</button><button data-m="pronounce">Pronounceable</button><button data-m="pin">PIN</button></div>
+    <div class="opts">
+      <label id="lenWrap">Length <output id="lenOut">16</output><input id="glen" type="range" min="8" max="48" value="16"></label>
+      <label id="wWrap" hidden>Words <output id="wOut">4</output><input id="gw" type="range" min="3" max="8" value="4"></label>
+      <label>How many <output id="cOut">1</output><input id="gc" type="range" min="1" max="10" value="1"></label>
+      <span id="rOpts" class="opts"><label class="chk"><input id="gu" type="checkbox" checked> Uppercase</label><label class="chk"><input id="gd" type="checkbox" checked> Numbers</label><label class="chk"><input id="gs" type="checkbox" checked> Symbols</label></span>
+    </div>
+    <button id="gbtn" class="btn">Generate</button>
+    <ul id="gout" class="sugs"></ul>
+  </div>
+</section>
+
+<section id="improve" class="panel">
+  <h2>Strengthen my password</h2>
+  <div class="card">
+    <label for="base">Your current password</label>
+    <div class="field"><input id="base" type="password" autocomplete="off" placeholder="We'll build stronger options from it"><button id="ibtn" class="btn">Suggest</button></div>
+    <ul id="sugs" class="sugs"></ul>
+  </div>
+</section>
+
+<section id="policy" class="panel">
+  <h2>Policy checker</h2>
+  <div class="grid2">
+    <div class="card"><h3>Set your policy</h3>
+      <label>Minimum length <output id="plOut">12</output><input id="pl" type="range" min="6" max="32" value="12"></label>
+      <div class="opts"><label class="chk"><input type="checkbox" data-p="lower" checked> Lowercase</label><label class="chk"><input type="checkbox" data-p="upper" checked> Uppercase</label><label class="chk"><input type="checkbox" data-p="digit" checked> Number</label><label class="chk"><input type="checkbox" data-p="symbol" checked> Symbol</label><label class="chk"><input type="checkbox" data-p="no_common" checked> Not common</label><label class="chk"><input type="checkbox" data-p="no_space"> No spaces</label></div>
+      <label for="ppw">Password to check</label><input id="ppw" type="password" autocomplete="off" placeholder="Test against this policy"></div>
+    <div class="card"><h3>Result</h3><ul id="pout" class="checks one"></ul><p id="pverdict" class="verdict"></p></div>
+  </div>
+</section>
+
+<section id="hash" class="panel">
+  <h2>Hash lab</h2>
+  <div class="card"><label for="htext">Text to hash</label><input id="htext" type="text" autocomplete="off" placeholder="Type anything"><ul id="hout" class="hashes"></ul>
+    <p class="note">MD5 and SHA-1 are broken for passwords. A random salt makes identical passwords hash differently. Real systems should use bcrypt, scrypt or Argon2.</p></div>
+</section>
+
+<section id="learn" class="panel">
+  <h2>Learn</h2>
+  <div class="grid2">
+    <div class="card"><h3>How scoring works</h3><p>Entropy is length × log₂(character pool). We subtract bits for patterns attackers try first: dictionary words, leetspeak swaps, keyboard runs, years and repeats.</p></div>
+    <div class="card"><h3>How breach checks work</h3><p>Your password is hashed with SHA-1 locally. Only the first five characters of the hash go to the Have I Been Pwned range API (k-anonymity).</p></div>
+    <div class="card"><h3>Habits that help</h3><p>Use a password manager, one unique password per site, 14+ characters, and multi-factor authentication on email and banking first.</p></div>
+    <div class="card"><h3>Why reuse is risky</h3><p>When one site leaks, attackers try the same login everywhere else (credential stuffing). The audit shows how far one leak would spread.</p></div>
+  </div>
+</section>
+</main>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

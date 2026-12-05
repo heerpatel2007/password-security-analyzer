@@ -1,18 +1,33 @@
-# Password Security Analyzer
-Flask app: strength analysis, attack-time estimates, batch testing, reuse audit, breach check, generators (random, passphrase, pronounceable, PIN), policy checker and hash lab. Running `python app.py` opens your browser automatically.
+# 🛡 Password Security Analyzer
 
-## Run
-```bash
-python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-python app.py        # opens your browser automatically
-```
+A Flask web app that analyzes password strength, finds weak and reused passwords, and generates strong ones.
 
-## Structure
-- `analyzer.py` – entropy, pattern detection, crack-time, reuse and near-duplicate analysis, generators
-- `app.py` – Flask routes (`/api/analyze|breach|generate|improve|dataset`)
-- `templates/`, `static/` – UI (HTML, CSS, JS)
-- `sample_dataset.csv` – demo data (fake passwords only)
+## Features
+- Strength score, entropy and crack-time estimates for four attacker types
+- Pattern detection: common words, leetspeak, keyboard runs, years, repeats
+- Breach check using Have I Been Pwned (k-anonymity: the full password never leaves your machine)
+- Reuse audit on a CSV dataset (SHA-256 grouping, near-duplicate detection, risk index)
+- Batch tester, policy checker and hash lab (MD5, SHA-1, SHA-256, salted)
+- Generators: random, passphrase, pronounceable, PIN
+- Dark and light themes, responsive layout
 
-## Ideas to extend
-User login with hashed storage (bcrypt), pytest suite, Docker, rate limiting, PDF reports, zxcvbn comparison.
+## Tech stack
+Python, Flask, HTML, CSS, JavaScript
+
+## Run locally
+    git clone https://github.com/YOUR-USERNAME/password-security-analyzer.git
+    cd password-security-analyzer
+    pip install -r requirements.txt
+    python app.py
+
+Your browser opens automatically.
+
+## Project structure
+    app.py          Flask routes and API
+    analyzer.py     Scoring, patterns, reuse detection, generators
+    templates/      HTML
+    static/         CSS and JavaScript
+    sample_dataset.csv   Demo data (fake passwords only)
+
+## Security notes
+Passwords are processed in memory and never stored. The sample data contains fake passwords only.
